@@ -40,7 +40,7 @@ then set both variables to the new values.
 The simple way:
 
 ```shell
-docker run -d --name bonita-sqlserver -e 'MSSQL_SA_PASSWORD=<sa-password>' -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:1433:1433 bonitasoft/bonita-sqlserver:2022-CU21
+docker run -d --name bonita-sqlserver -e 'MSSQL_SA_PASSWORD=<sa-password>' -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:1433:1433 bonitasoft/bonita-sqlserver:2022-CU28
 ```
 
 The more-complete way:
@@ -56,7 +56,7 @@ docker run -d \
       -p 127.0.0.1:1433:1433 \
       -p 127.0.0.1:135:135 \
       -p 127.0.0.1:51000:51000 \
-      bonitasoft/bonita-sqlserver:2022-CU21
+      bonitasoft/bonita-sqlserver:2022-CU28
 ```
 
 ## Container shell access
