@@ -34,7 +34,7 @@ then set both variables to the new values.
 - Default way:
 
 ```shell
-docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:15.4
+docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:15.20
 ```
 
 - Recommended way, to have datafiles out of container by binding a volume to **/var/lib/postgresql/data**:
@@ -44,7 +44,7 @@ docker run -d \
       --name bonita-postgres \
       -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
-      bonitasoft/bonita-postgres:15.4
+      bonitasoft/bonita-postgres:15.20
 ```
 
 - With local volume for backup/restore and script exchange:
@@ -55,8 +55,27 @@ docker run -d \
       -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
       -v /my/sql/folder:/opt/bonita/sql \
-      bonitasoft/bonita-postgres:15.4
+      bonitasoft/bonita-postgres:15.20
 ```
+
+## Upgrading from an earlier 15.x image
+
+A data directory created by an earlier `bonitasoft/bonita-postgres:15.x` image starts with this one, without a dump and
+restore: minor versions keep the data directory format. The "Migration to Version 15.x" sections of the
+[PostgreSQL release notes](https://www.postgresql.org/docs/release/) list the one-off steps of each minor version.
+
+One of them applies to data directories created before 15.7, such as those of the `15.3` and `15.4` images: the views
+`pg_stats_ext` and `pg_stats_ext_exprs` keep showing statistics to roles that do not own the table. In the `bonita` and
+`business_data` databases, whose tables all belong to their own user, this only matters if you gave other roles access.
+To restrict the views, run as superuser the script shipped in the image, in each database:
+
+```shell
+for db in bonita business_data postgres template1; do
+  docker exec bonita-postgres psql -U postgres -d "$db" -f /usr/local/share/postgresql/fix-CVE-2024-4317.sql
+done
+```
+
+`template0` does not accept connections: the PostgreSQL 15.7 release notes explain how to run the script there too.
 
 ## Container shell access
 
@@ -113,7 +132,7 @@ Then run the docker using volume `-v /my/postgres/dump:/opt/bonita/dump`
       user (`postgres`) and password
     * Extra volume mapping parameter with the dump file, to access it easily from within the container. For example:
       ```shell
-      docker run -d --name postgres-from-dump -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.4
+      docker run -d --name postgres-from-dump -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.20
       ```
 * Access the new container through `docker exec -it postgres-from-dump`
 * Run `psql -U postgres bonita < ./my_dump_file.sql`

@@ -1,4 +1,4 @@
-FROM postgres:15.4-alpine
+FROM postgres:15.20-alpine
 
 # OCI annotations to image
 LABEL org.opencontainers.image.authors="Bonita R&D Engine Team" \
@@ -9,7 +9,7 @@ LABEL org.opencontainers.image.authors="Bonita R&D Engine Team" \
       org.opencontainers.image.vendor="Bonitasoft" \
       org.opencontainers.image.url="https://www.bonitasoft.com/" \
       org.opencontainers.image.licenses="GPL-2.0" \
-      org.opencontainers.image.version="15.4"
+      org.opencontainers.image.version="15.20"
 
 ENV POSTGRES_PASSWORD=change-me
 
