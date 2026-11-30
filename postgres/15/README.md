@@ -58,6 +58,25 @@ docker run -d \
       bonitasoft/bonita-postgres:15.20
 ```
 
+## Upgrading from an earlier 15.x image
+
+A data directory created by an earlier `bonitasoft/bonita-postgres:15.x` image starts with this one, without a dump and
+restore: minor versions keep the data directory format. The "Migration to Version 15.x" sections of the
+[PostgreSQL release notes](https://www.postgresql.org/docs/release/) list the one-off steps of each minor version.
+
+One of them applies to data directories created before 15.7, such as those of the `15.3` and `15.4` images: the views
+`pg_stats_ext` and `pg_stats_ext_exprs` keep showing statistics to roles that do not own the table. In the `bonita` and
+`business_data` databases, whose tables all belong to their own user, this only matters if you gave other roles access.
+To restrict the views, run as superuser the script shipped in the image, in each database:
+
+```shell
+for db in bonita business_data postgres template1; do
+  docker exec bonita-postgres psql -U postgres -d "$db" -f /usr/local/share/postgresql/fix-CVE-2024-4317.sql
+done
+```
+
+`template0` does not accept connections: the PostgreSQL 15.7 release notes explain how to run the script there too.
+
 ## Container shell access
 
 ```shell
