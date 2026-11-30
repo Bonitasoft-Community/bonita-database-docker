@@ -27,6 +27,9 @@ container log, when the variables are not set. The older images always use `bpm`
 the Docker network with the fallback password: bind it to the loopback interface (`-p 127.0.0.1:<port>:<port>`) if the host
 needs it.
 
+The variables are read only when the database is first initialized (empty data directory). To change the passwords of an
+existing database, see the README of each image.
+
 ## Build images locally
 
 Run Docker command depending on the DB vendor and related version:

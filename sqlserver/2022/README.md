@@ -24,6 +24,17 @@ This image is configured with the two databases required by Bonita:
 Set both variables (and the matching `DB_PASS` / `BIZ_DB_PASS` on the Bonita container). If they are not set, the image falls
 back to the historical password `bpm` and logs a warning; in that case never publish port 1433 outside the Docker network.
 
+The passwords are applied only when the database is first initialized (empty data directory): setting the variables
+later does not change them, and the healthcheck then fails. To change the passwords of an existing database, run as the
+administrator (`sqlcmd -C -U sa`):
+
+```sql
+ALTER LOGIN bonita WITH PASSWORD = '<pw>';
+ALTER LOGIN business_data WITH PASSWORD = '<pw>';
+```
+
+then set both variables to the new values.
+
 ## How to use this image
 
 The simple way:
