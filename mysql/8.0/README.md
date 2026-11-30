@@ -35,7 +35,7 @@ then set both variables to the new values.
 - Default way:
 
 ```shell
-docker run -d --name bonita-mysql -e MYSQL_ROOT_PASSWORD=<root-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:3306:3306 bonitasoft/bonita-mysql:8.0.33
+docker run -d --name bonita-mysql -e MYSQL_ROOT_PASSWORD=<root-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:3306:3306 bonitasoft/bonita-mysql:8.0.46
 ```
 
 - Using local volume for backup/restore:
@@ -45,7 +45,18 @@ docker run -d \
       --name bonita-mysql \
       -p 127.0.0.1:3306:3306 \
       -v /my/sql/folder:/opt/bonita/sql \
-      bonitasoft/bonita-mysql:8.0.33
+      bonitasoft/bonita-mysql:8.0.46
+```
+
+## Upgrading from an earlier 8.0.x image
+
+On its first start on a data directory created by an earlier `bonitasoft/bonita-mysql:8.0.x` image, MySQL upgrades it in
+place. This cannot be undone: the earlier image then refuses to start on that data directory ("Upgrading the server
+from server version ... is not supported"). Back up the data directory, or dump the databases with the earlier image
+still running, before switching tags:
+
+```shell
+docker exec bonita-mysql sh -c 'exec mysqldump --all-databases -uroot -p"$MYSQL_ROOT_PASSWORD"' > all-databases.sql
 ```
 
 ## Container shell access

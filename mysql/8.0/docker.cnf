@@ -1,5 +1,5 @@
 [mysqld]
-skip-host-cache
+host_cache_size=0
 skip-name-resolve
 max_allowed_packet=20M
 character-set-server=UTF8MB4
