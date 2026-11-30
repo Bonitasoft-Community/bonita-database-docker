@@ -41,8 +41,12 @@ docker run -d --name "$container" -e MYSQL_ROOT_PASSWORD=Test-Root-Pw "$image" >
 if wait_healthy; then pass "container healthy"; else fail "container healthy"; fi
 if run_healthcheck; then pass "healthcheck succeeds with the right bonita password"; else fail "healthcheck succeeds with the right bonita password"; fi
 
-docker exec "$container" mysql -uroot -pTest-Root-Pw -e "ALTER USER bonita IDENTIFIED BY 'changed-elsewhere'" 2>/dev/null
-if run_healthcheck; then fail "healthcheck fails once the bonita login is refused"; else pass "healthcheck fails once the bonita login is refused"; fi
+# root password through MYSQL_PWD: -p on the command line makes the client print a warning
+if docker exec -e MYSQL_PWD=Test-Root-Pw "$container" mysql -uroot -e "ALTER USER bonita IDENTIFIED BY 'changed-elsewhere'"; then
+  if run_healthcheck; then fail "healthcheck fails once the bonita login is refused"; else pass "healthcheck fails once the bonita login is refused"; fi
+else
+  fail "change the bonita password as root (the healthcheck could not be tested with a refused login)"
+fi
 
 if [ "$failures" -gt 0 ]; then
   echo "== mysql/$version: $failures check(s) failed"
