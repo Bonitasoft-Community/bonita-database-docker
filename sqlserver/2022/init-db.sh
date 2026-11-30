@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Warn when the sa password is still the default set by "ENV MSSQL_SA_PASSWORD" in the Dockerfile.
+if [ "$MSSQL_SA_PASSWORD" = "DeLorean1985" ]; then
+  echo >&2 "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] WARNING: MSSQL_SA_PASSWORD is the image default 'DeLorean1985': set MSSQL_SA_PASSWORD and do not publish port 1433."
+fi
+
 # -C is to force "TrustServerCertificate"
 args=(
   -U sa
