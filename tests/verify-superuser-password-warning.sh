@@ -40,13 +40,16 @@ wait_healthy() {
   return 1
 }
 
-warning_logged() {
+# Whether the container log contains $1.
+logged() {
   local logs
   # captured first: with pipefail, "docker logs | grep -q" fails when grep exits early and docker logs gets SIGPIPE
   logs="$(docker logs "$container" 2>&1)"
   # -a: the SQL Server log contains binary bytes
-  grep -a -q "$password_var is the image default" <<<"$logs"
+  grep -a -q -- "$1" <<<"$logs"
 }
+
+warning_logged() { logged "$password_var is the image default"; }
 
 echo "== build $image from $vendor/$version"
 docker build -q -t "$image" "$repo_root/$vendor/$version" >/dev/null
@@ -55,6 +58,7 @@ echo "== superuser password not set"
 docker run -d --name "$container" "$image" >/dev/null
 if wait_healthy; then pass "container healthy"; else fail "container healthy"; fi
 if warning_logged; then pass "default password warning logged"; else fail "default password warning logged"; fi
+if logged "setting $password_var on a later start does not change it"; then pass "how to change it on an existing database logged"; else fail "how to change it on an existing database logged"; fi
 cleanup
 
 echo "== superuser password set"
