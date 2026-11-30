@@ -45,7 +45,7 @@ restored_value() {
 echo "== build $image from postgres/$version"
 docker build -q -t "$image" "$repo_root/postgres/$version" >/dev/null
 
-# plain-text dumps, as written by "pg_dump bonita > bonita.dump"
+# minimal plain-text SQL dumps: the format "pg_dump bonita > bonita.dump" writes, without its header and SET lines
 printf 'CREATE TABLE restore_check (x int);\nINSERT INTO restore_check VALUES (42);\n' >"$dump_dir/bonita.dump"
 printf 'CREATE TABLE restore_check (x int);\nINSERT INTO restore_check VALUES (43);\n' >"$dump_dir/business_data.dump"
 chmod 755 "$dump_dir" && chmod 644 "$dump_dir"/*.dump
