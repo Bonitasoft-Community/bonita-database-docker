@@ -34,7 +34,7 @@ then set both variables to the new values.
 - Default way:
 
 ```shell
-docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:15.4
+docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:15.20
 ```
 
 - Recommended way, to have datafiles out of container by binding a volume to **/var/lib/postgresql/data**:
@@ -44,7 +44,7 @@ docker run -d \
       --name bonita-postgres \
       -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
-      bonitasoft/bonita-postgres:15.4
+      bonitasoft/bonita-postgres:15.20
 ```
 
 - With local volume for backup/restore and script exchange:
@@ -55,7 +55,7 @@ docker run -d \
       -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
       -v /my/sql/folder:/opt/bonita/sql \
-      bonitasoft/bonita-postgres:15.4
+      bonitasoft/bonita-postgres:15.20
 ```
 
 ## Container shell access
@@ -113,7 +113,7 @@ Then run the docker using volume `-v /my/postgres/dump:/opt/bonita/dump`
       user (`postgres`) and password
     * Extra volume mapping parameter with the dump file, to access it easily from within the container. For example:
       ```shell
-      docker run -d --name postgres-from-dump -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.4
+      docker run -d --name postgres-from-dump -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.20
       ```
 * Access the new container through `docker exec -it postgres-from-dump`
 * Run `psql -U postgres bonita < ./my_dump_file.sql`
