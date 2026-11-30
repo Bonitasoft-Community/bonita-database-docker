@@ -12,15 +12,29 @@ The property `max_prepared_transactions` is required by Bonita and is set to `10
 
 This image is configured with the two databases required by Bonita:
 
-* `bonita` (connection user `bonita`, password `bpm`)
-* `business_data` (connection user `business_data`, password `bpm`)
+* `bonita` (connection user `bonita`, password from `BONITA_DB_PASSWORD`)
+* `business_data` (connection user `business_data`, password from `BUSINESS_DATA_DB_PASSWORD`)
+
+Set both variables (and the matching `DB_PASS` / `BIZ_DB_PASS` on the Bonita container). If they are not set, the image falls
+back to the historical password `bpm` and logs a warning; in that case never publish port 5432 outside the Docker network.
+
+The passwords are applied only when the database is first initialized (empty data directory): setting the variables
+later does not change them, and the healthcheck then fails. To change the passwords of an existing database, run as the
+administrator (`psql -U postgres`):
+
+```sql
+ALTER ROLE bonita PASSWORD '<pw>';
+ALTER ROLE business_data PASSWORD '<pw>';
+```
+
+then set both variables to the new values.
 
 ## How to use this image
 
 - Default way:
 
 ```shell
-docker run -d --name bonita-postgres -p 5432:5432 bonitasoft/bonita-postgres:15.3
+docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:15.4
 ```
 
 - Recommended way, to have datafiles out of container by binding a volume to **/var/lib/postgresql/data**:
@@ -28,9 +42,9 @@ docker run -d --name bonita-postgres -p 5432:5432 bonitasoft/bonita-postgres:15.
 ```shell
 docker run -d \
       --name bonita-postgres \
-      -p 5432:5432 \
+      -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
-      bonitasoft/bonita-postgres:15.3
+      bonitasoft/bonita-postgres:15.4
 ```
 
 - With local volume for backup/restore and script exchange:
@@ -38,10 +52,10 @@ docker run -d \
 ```shell
 docker run -d \
       --name bonita-postgres \
-      -p 5432:5432 \
+      -p 127.0.0.1:5432:5432 \
       -v /my/postgres/datadir:/var/lib/postgresql/data \
       -v /my/sql/folder:/opt/bonita/sql \
-      bonitasoft/bonita-postgres:15.3
+      bonitasoft/bonita-postgres:15.4
 ```
 
 ## Container shell access
@@ -99,7 +113,7 @@ Then run the docker using volume `-v /my/postgres/dump:/opt/bonita/dump`
       user (`postgres`) and password
     * Extra volume mapping parameter with the dump file, to access it easily from within the container. For example:
       ```shell
-      docker run -d --name postgres-from-dump -p 5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.3
+      docker run -d --name postgres-from-dump -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD=mysecretpassword -v /my/postgres/dump:/opt/bonita/dump bonitasoft/bonita-postgres:15.4
       ```
 * Access the new container through `docker exec -it postgres-from-dump`
 * Run `psql -U postgres bonita < ./my_dump_file.sql`

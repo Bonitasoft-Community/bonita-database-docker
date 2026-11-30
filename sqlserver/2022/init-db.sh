@@ -28,6 +28,18 @@ echo "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] sa connection is UP"
 
 # restore strict non 0 exit code
 set -e
+
+# Login passwords come from the environment; the historical fixed value 'bpm' is kept only as a fallback for existing
+# compose files and is reported loudly.
+if [ -z "$BONITA_DB_PASSWORD" ] || [ -z "$BUSINESS_DATA_DB_PASSWORD" ]; then
+  echo >&2 "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] WARNING: BONITA_DB_PASSWORD and/or BUSINESS_DATA_DB_PASSWORD not set: falling back to the publicly documented password 'bpm'."
+  echo >&2 "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] WARNING: set both variables (and DB_PASS / BIZ_DB_PASS on the bonita container) and do not publish port 1433."
+fi
+bonita_pw="${BONITA_DB_PASSWORD:-bpm}"
+bdm_pw="${BUSINESS_DATA_DB_PASSWORD:-bpm}"
+
 echo "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] creating database"
-/opt/mssql-tools18/bin/sqlcmd -C -U sa -P "${MSSQL_SA_PASSWORD}" -d master -i 0_init-databases.sql
+# passwords are passed as sqlcmd scripting variables, with single quotes doubled for the T-SQL string literals
+/opt/mssql-tools18/bin/sqlcmd -C -U sa -P "${MSSQL_SA_PASSWORD}" -d master -i 0_init-databases.sql \
+  -v "BONITA_PW=${bonita_pw//\'/\'\'}" "BDM_PW=${bdm_pw//\'/\'\'}"
 echo "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] database created"

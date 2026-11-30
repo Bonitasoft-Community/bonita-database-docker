@@ -7,13 +7,13 @@ GO
 
 IF NOT EXISTS (SELECT name FROM sys.server_principals WHERE name = 'bonita')
 BEGIN
-    CREATE LOGIN bonita WITH PASSWORD = 'bpm', CHECK_POLICY = OFF
+    CREATE LOGIN bonita WITH PASSWORD = '$(BONITA_PW)', CHECK_POLICY = OFF
 END
 GO
 
 IF NOT EXISTS (SELECT name FROM sys.server_principals WHERE name = 'business_data')
 BEGIN
-    CREATE LOGIN business_data WITH PASSWORD = 'bpm', CHECK_POLICY = OFF
+    CREATE LOGIN business_data WITH PASSWORD = '$(BDM_PW)', CHECK_POLICY = OFF
 END
 GO
 
