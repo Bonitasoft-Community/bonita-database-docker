@@ -48,6 +48,17 @@ docker run -d \
       bonitasoft/bonita-mysql:8.0.46
 ```
 
+## Upgrading from an earlier 8.0.x image
+
+On its first start on a data directory created by an earlier `bonitasoft/bonita-mysql:8.0.x` image, MySQL upgrades it in
+place. This cannot be undone: the earlier image then refuses to start on that data directory ("Upgrading the server
+from server version ... is not supported"). Back up the data directory, or dump the databases with the earlier image
+still running, before switching tags:
+
+```shell
+docker exec bonita-mysql sh -c 'exec mysqldump --all-databases -uroot -p"$MYSQL_ROOT_PASSWORD"' > all-databases.sql
+```
+
 ## Container shell access
 
 ```shell
