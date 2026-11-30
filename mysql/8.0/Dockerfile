@@ -18,7 +18,8 @@ VOLUME /opt/bonita/sql
 
 # set docker.cnf config
 COPY docker.cnf /etc/mysql/conf.d
-COPY init-databases.sql /docker-entrypoint-initdb.d
+# sourced (not executed) by the entrypoint, see init-databases.sh
+COPY --chmod=644 init-databases.sh /docker-entrypoint-initdb.d/
 COPY --chmod=755 healthcheck.sh /opt/bonita/
 
 HEALTHCHECK --interval=5s --retries=120 CMD ["/opt/bonita/healthcheck.sh"]

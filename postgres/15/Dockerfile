@@ -19,7 +19,7 @@ VOLUME /opt/bonita/sql
 # restore dump on startup if dumpfile is present
 VOLUME /opt/bonita/dump
 
-COPY 0_init-databases.sql /docker-entrypoint-initdb.d/0_init-databases.sql
+COPY --chmod=755 0_init-databases.sh /docker-entrypoint-initdb.d/0_init-databases.sh
 COPY 1_update-postgresql-conf.sh /docker-entrypoint-initdb.d/1_update-postgresql-conf.sh
 COPY 2_restore_dump.sh /docker-entrypoint-initdb.d/2_restore_dump.sh
 COPY --chmod=755 healthcheck.sh /usr/local/bin/healthcheck.sh

@@ -4,7 +4,7 @@ set -eo pipefail
 # -C is to force "TrustServerCertificate"
 args=(
   -U bonita
-  -P bpm
+  -P "${BONITA_DB_PASSWORD:-bpm}"
   -d bonita
   -Q "set nocount on; select count(*) from sys.objects"
   -h -1

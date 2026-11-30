@@ -19,8 +19,13 @@
 
 ## Pre-configured databases
 
-* bonita (user bonita/bpm)
-* business_data (user business_data/bpm)
+* bonita (user bonita, password from `BONITA_DB_PASSWORD`)
+* business_data (user business_data, password from `BUSINESS_DATA_DB_PASSWORD`)
+
+In the PostgreSQL 15 and 16, MySQL 8.0 and SQL Server 2022 images, both passwords fall back to `bpm`, with a warning in the
+container log, when the variables are not set. The older images always use `bpm`. Never publish the database port outside
+the Docker network with the fallback password: bind it to the loopback interface (`-p 127.0.0.1:<port>:<port>`) if the host
+needs it.
 
 ## Build images locally
 

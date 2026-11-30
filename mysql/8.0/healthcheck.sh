@@ -4,7 +4,7 @@ set -eo pipefail
 
 host="$(hostname --ip-address || echo '127.0.0.1')"
 user="bonita"
-export MYSQL_PWD="bpm"
+export MYSQL_PWD="${BONITA_DB_PASSWORD:-bpm}"
 
 args=(
   # force mysql to not use the local "mysqld.sock" (test "external" connectivity)
