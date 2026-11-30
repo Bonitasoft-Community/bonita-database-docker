@@ -48,12 +48,11 @@ echo "$(date "+%Y-%m-%d %H:%M:%S.%2N") [init-db] creating database"
 # Passwords are passed as sqlcmd scripting variables, with single quotes doubled for the T-SQL string literals.
 # The whole script runs even when a statement fails, and the failure is reported at the end. sqlcmd -b would stop at
 # the first error instead: each IF NOT EXISTS block of 0_init-databases.sql is guarded by its first object only, so the
-# rest of a half-run block would then be skipped at every later start.
-set +e
+# rest of a half-run block would then be skipped at every later start. For the same reason, a failure inside such a
+# block is reported only on the start where it happens: later starts skip the block, so check the log of that start.
+init_status=0
 init_output="$(/opt/mssql-tools18/bin/sqlcmd -C -U sa -P "${MSSQL_SA_PASSWORD}" -d master -i 0_init-databases.sql \
-  -v "BONITA_PW=${bonita_pw//\'/\'\'}" "BDM_PW=${bdm_pw//\'/\'\'}" 2>&1)"
-init_status=$?
-set -e
+  -v "BONITA_PW=${bonita_pw//\'/\'\'}" "BDM_PW=${bdm_pw//\'/\'\'}" 2>&1)" || init_status=$?
 printf '%s\n' "$init_output"
 # sqlcmd exits 0 when a statement fails: look for its error messages (severity 11 and above)
 if [ "$init_status" -ne 0 ] || grep -q -E 'Msg [0-9]+, Level (1[1-9]|2[0-9]), ' <<<"$init_output"; then
