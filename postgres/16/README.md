@@ -12,15 +12,18 @@ The property `max_prepared_transactions` is required by Bonita and is set to `10
 
 This image is configured with the two databases required by Bonita:
 
-* `bonita` (connection user `bonita`, password `bpm`)
-* `business_data` (connection user `business_data`, password `bpm`)
+* `bonita` (connection user `bonita`, password from `BONITA_DB_PASSWORD`)
+* `business_data` (connection user `business_data`, password from `BUSINESS_DATA_DB_PASSWORD`)
+
+Set both variables (and the matching `DB_PASS` / `BIZ_DB_PASS` on the Bonita container). If they are not set, the image falls
+back to the historical password `bpm` and logs a warning; in that case never publish port 5432 outside the Docker network.
 
 ## How to use this image
 
 - Default way:
 
 ```shell
-docker run -d --name bonita-postgres -p 5432:5432 bonitasoft/bonita-postgres:16.4
+docker run -d --name bonita-postgres -e POSTGRES_PASSWORD=<su-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:5432:5432 bonitasoft/bonita-postgres:16.4
 ```
 
 - Recommended way, to have datafiles out of container by binding a volume to **/var/lib/postgresql/data**:

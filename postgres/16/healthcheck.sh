@@ -11,7 +11,7 @@ fi
 host="$(hostname -i || echo '127.0.0.1')"
 user="bonita"
 db="bonita"
-export PGPASSWORD="bpm"
+export PGPASSWORD="${BONITA_DB_PASSWORD:-bpm}"
 
 args=(
   # force postgres to not use the local unix socket (test "external" connectivity)
