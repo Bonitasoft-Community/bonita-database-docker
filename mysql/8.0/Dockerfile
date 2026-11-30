@@ -1,4 +1,4 @@
-FROM mysql:8.0.33
+FROM mysql:8.0.46
 
 # OCI annotations to image
 LABEL org.opencontainers.image.authors="Bonita R&D Runtime Team <rd.engine@bonitasoft.com>" \
@@ -9,7 +9,7 @@ LABEL org.opencontainers.image.authors="Bonita R&D Runtime Team <rd.engine@bonit
       org.opencontainers.image.vendor="Bonitasoft" \
       org.opencontainers.image.url="https://www.bonitasoft.com/" \
       org.opencontainers.image.licenses="GPL-2.0" \
-      org.opencontainers.image.version="8.0.33"
+      org.opencontainers.image.version="8.0.46"
 
 ENV MYSQL_ROOT_PASSWORD=root
 

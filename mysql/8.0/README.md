@@ -35,7 +35,7 @@ then set both variables to the new values.
 - Default way:
 
 ```shell
-docker run -d --name bonita-mysql -e MYSQL_ROOT_PASSWORD=<root-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:3306:3306 bonitasoft/bonita-mysql:8.0.33
+docker run -d --name bonita-mysql -e MYSQL_ROOT_PASSWORD=<root-password> -e BONITA_DB_PASSWORD=<pw> -e BUSINESS_DATA_DB_PASSWORD=<pw> -p 127.0.0.1:3306:3306 bonitasoft/bonita-mysql:8.0.46
 ```
 
 - Using local volume for backup/restore:
@@ -45,7 +45,7 @@ docker run -d \
       --name bonita-mysql \
       -p 127.0.0.1:3306:3306 \
       -v /my/sql/folder:/opt/bonita/sql \
-      bonitasoft/bonita-mysql:8.0.33
+      bonitasoft/bonita-mysql:8.0.46
 ```
 
 ## Container shell access
