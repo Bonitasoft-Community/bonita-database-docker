@@ -26,7 +26,7 @@ back to the historical password `bpm` and logs a warning; in that case never pub
 
 The passwords are applied only when the database is first initialized (empty data directory): setting the variables
 later does not change them, and the healthcheck then fails. To change the passwords of an existing database, run as the
-administrator (`sqlcmd -C -U sa`):
+administrator (`/opt/mssql-tools18/bin/sqlcmd -C -U sa`):
 
 ```sql
 ALTER LOGIN bonita WITH PASSWORD = '<pw>';
