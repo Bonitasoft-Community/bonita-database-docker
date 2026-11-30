@@ -16,6 +16,9 @@ ENV MYSQL_ROOT_PASSWORD=root
 # allow to bind volume for database backup/restore
 VOLUME /opt/bonita/sql
 
+# warn when the root password is the default above (sourced by the entrypoint, see check-root-password.sh)
+COPY --chmod=644 check-root-password.sh /docker-entrypoint-initdb.d/
+
 # set docker.cnf config
 COPY docker.cnf /etc/mysql/conf.d
 # sourced (not executed) by the entrypoint, see init-databases.sh
